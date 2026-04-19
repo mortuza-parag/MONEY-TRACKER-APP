@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FluxLedger | Monthly Expense Tracker</title>
+    <meta
+      name="description"
+      content="A modern monthly expense tracker with local storage, interactive charts, responsive dashboard, and premium UI built with HTML, CSS, and JavaScript."
+    />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="preloader" id="preloader" aria-hidden="true">
+      <div class="preloader__logo">F</div>
+      <div class="preloader__bar"><span></span></div>
+    </div>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+    <div class="page-noise" aria-hidden="true"></div>
+
+    <header class="topbar glass">
+      <div class="container topbar__inner">
+        <a href="#" class="brand" aria-label="FluxLedger home">
+          <span class="brand__mark">F</span>
+          <span>
+            <strong>FluxLedger</strong>
+            <small>Monthly Expense Tracker</small>
+          </span>
+        </a>
+
+        <div class="topbar__actions">
+          <button class="ghost-btn" id="exportBtn" type="button">Export JSON</button>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">◐</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-card glass reveal-up">
+          <p class="eyebrow">Welcome to your smart finance space</p>
+          <h1>Track your money with clarity, speed, and calm.</h1>
+          <p class="welcome-copy">
+            Set your name once and start managing income, expenses, monthly insights, and category trends in a premium dashboard.
+          </p>
+
+          <form id="welcomeForm" class="welcome-form">
+            <label>
+              <span>Your name</span>
+              <input
+                type="text"
+                id="userNameInput"
+                placeholder="Enter your name"
+                maxlength="30"
+                required
+              />
+            </label>
+            <button type="submit" class="primary-btn ripple">Continue to Dashboard</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <div class="container dashboard__inner">
+          <section class="hero-card glass reveal-up">
+            <div>
+              <p class="eyebrow">Personal finance overview</p>
+              <h2 id="welcomeMessage">Welcome back</h2>
+              <p class="hero-card__text">
+                Review your cash flow, monitor categories, and stay on top of your monthly spending with a clean visual dashboard.
+              </p>
+            </div>
+            <div class="hero-card__actions">
+              <button class="primary-btn ripple" id="openModalBtn" type="button">+ Add Transaction</button>
+              <button class="secondary-btn" id="resetNameBtn" type="button">Change Name</button>
+            </div>
+          </section>
+
+          <section class="stats-grid">
+            <article class="stat-card glass reveal-up">
+              <span class="stat-card__label">Total Balance</span>
+              <strong id="balanceAmount">৳0</strong>
+              <small>Available after income and expenses</small>
+            </article>
+            <article class="stat-card glass reveal-up">
+              <span class="stat-card__label">Total Income</span>
+              <strong id="incomeAmount">৳0</strong>
+              <small>All positive cash flow this month</small>
+            </article>
+            <article class="stat-card glass reveal-up">
+              <span class="stat-card__label">Total Expenses</span>
+              <strong id="expenseAmount">৳0</strong>
+              <small>All outgoing transactions tracked</small>
+            </article>
+            <article class="stat-card glass reveal-up">
+              <span class="stat-card__label">This Month</span>
+              <strong id="monthAmount">৳0</strong>
+              <small>Net result for the selected month</small>
+            </article>
+          </section>
+
+          <section class="control-panel glass reveal-up">
+            <div class="control-panel__heading">
+              <h3>Transactions</h3>
+              <p>Search, filter, and review your monthly activity.</p>
+            </div>
+
+            <div class="filters-grid">
+              <label>
+                <span>Search</span>
+                <input type="search" id="searchInput" placeholder="Search by title" />
+              </label>
+              <label>
+                <span>Type</span>
+                <select id="typeFilter">
+                  <option value="all">All</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </label>
+              <label>
+                <span>Category</span>
+                <select id="categoryFilter">
+                  <option value="all">All Categories</option>
+                </select>
+              </label>
+              <label>
+                <span>Month</span>
+                <input type="month" id="monthFilter" />
+              </label>
+            </div>
+          </section>
+
+          <section class="content-grid">
+            <div class="history-panel glass reveal-up">
+              <div class="panel-head">
+                <div>
+                  <h3>Transaction History</h3>
+                  <p id="historySummary">No transactions yet.</p>
+                </div>
+              </div>
+
+              <div class="transaction-list" id="transactionList"></div>
+            </div>
+
+            <aside class="summary-panel">
+              <div class="summary-card glass reveal-up">
+                <h3>Monthly Summary</h3>
+                <div class="summary-items" id="monthlySummary"></div>
+              </div>
+
+              <div class="summary-card glass reveal-up">
+                <h3>Expense by Category</h3>
+                <canvas id="categoryChart" aria-label="Category wise expenses pie chart"></canvas>
+              </div>
+
+              <div class="summary-card glass reveal-up">
+                <h3>Monthly Expenses Trend</h3>
+                <canvas id="monthlyChart" aria-label="Monthly expenses bar chart"></canvas>
+              </div>
+            </aside>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal hidden" id="transactionModal" aria-hidden="true">
+      <div class="modal__backdrop" id="modalBackdrop"></div>
+      <div class="modal__dialog glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal__header">
+          <div>
+            <p class="eyebrow">Transaction form</p>
+            <h3 id="modalTitle">Add Transaction</h3>
+          </div>
+          <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal">✕</button>
+        </div>
+
+        <form id="transactionForm" class="form-grid">
+          <input type="hidden" id="transactionId" />
+
+          <label>
+            <span>Type</span>
+            <select id="transactionType" required>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Title</span>
+            <input type="text" id="transactionTitle" placeholder="Groceries, Salary, Fuel" maxlength="40" required />
+          </label>
+
+          <label>
+            <span>Amount</span>
+            <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="0.00" required />
+          </label>
+
+          <label>
+            <span>Category</span>
+            <select id="transactionCategory" required>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Health">Health</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Education">Education</option>
+              <option value="Salary">Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Investment">Investment</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Date</span>
+            <input type="date" id="transactionDate" required />
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn ripple" id="saveTransactionBtn">Save Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <template id="transactionItemTemplate">
+      <article class="transaction-item glass">
+        <div class="transaction-item__meta">
+          <div class="transaction-item__badge"></div>
+          <div>
+            <h4 class="transaction-item__title"></h4>
+            <p class="transaction-item__details"></p>
+          </div>
+        </div>
+        <div class="transaction-item__right">
+          <strong class="transaction-item__amount"></strong>
+          <div class="transaction-item__actions">
+            <button class="tiny-btn edit-btn" type="button">Edit</button>
+            <button class="tiny-btn delete-btn" type="button">Delete</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
